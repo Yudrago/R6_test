@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>彩虹六号干员匹配测试</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Exo 2', 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: rgba(0, 0, 0, 0.85);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 204, 0, 0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: #ffcc00;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #ccc;
+            font-size: 1.1em;
+            font-weight: 300;
+        }
+        
+        .question {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        
+        .question.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .question-number {
+            font-size: 1.2em;
+            color: #ffcc00;
+            margin-bottom: 15px;
+            font-weight: 600;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .question-text {
+            font-size: 1.4em;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            font-weight: 400;
+            color: #f0f0f0;
+        }
+        
+        .options {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .option {
+            padding: 18px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 1.1em;
+            font-weight: 300;
+            color: #e0e0e0;
+        }
+        
+        .option:hover {
+            background: rgba(255, 204, 0, 0.15);
+            border-color: #ffcc00;
+            transform: translateX(8px);
+        }
+        
+        .option.selected {
+            background: rgba(255, 204, 0, 0.25);
+            border-color: #ffcc00;
+            color: white;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 14px 30px;
+            background: linear-gradient(45deg, #ffcc00, #ff9900);
+            border: none;
+            border-radius: 30px;
+            color: #1a1a1a;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(255, 204, 0, 0.3);
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(255, 204, 0, 0.5);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .results {
+            display: none;
+            text-align: center;
+        }
+        
+        .result-title {
+            font-size: 2.2em;
+            color: #ffcc00;
+            margin-bottom: 25px;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .recommended-agent {
+            background: rgba(255, 204, 0, 0.1);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+            border: 2px solid #ffcc00;
+        }
+        
+        .agent-name {
+            font-size: 2em;
+            color: #ffcc00;
+            margin-bottom: 15px;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .agent-description {
+            font-size: 1.2em;
+            line-height: 1.7;
+            margin-bottom: 15px;
+            color: #f0f0f0;
+        }
+        
+        .all-results {
+            margin-top: 35px;
+            text-align: left;
+        }
+        
+        .all-results h3 {
+            color: #ffcc00;
+            margin-bottom: 20px;
+            font-size: 1.6em;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .result-item {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .result-item-content {
+            flex: 1;
+        }
+        
+        .result-item-rank {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #ffcc00;
+            margin-right: 15px;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .result-item-name {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .result-item-role {
+            font-size: 0.9em;
+            color: #aaa;
+            font-style: italic;
+        }
+        
+        .probability-bar {
+            width: 150px;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            margin: 0 15px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .probability-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .probability-text {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 0.9em;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .original-score {
+            text-align: right;
+            font-size: 0.9em;
+            color: #bbb;
+            flex-shrink: 0;
+            width: 120px;
+        }
+        
+        .progress-container {
+            margin-bottom: 25px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffcc00, #ff9900);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            text-align: right;
+            color: #ccc;
+            font-size: 0.95em;
+            font-weight: 300;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .agent-role {
+            font-style: italic;
+            margin: 15px 0;
+            color: #ddd;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 彩虹六号干员匹配测试</h1>
+        <p class="subtitle">通过25道题了解你最适合的R6干员</p>
+        
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">第 1/25 题</div>
+        </div>
+        
+        <div id="questionContainer">
+            <!-- Questions will be inserted here by JavaScript -->
+        </div>
+        
+        <div id="results" class="results">
+            <h2 class="result-title">🎉 测试结果</h2>
+            <div class="recommended-agent">
+                <div class="agent-name" id="recommendedAgent">-</div>
+                <div class="agent-description" id="agentDescription">-</div>
+                <div class="agent-role" id="agentRole">-</div>
+            </div>
+            
+            <div class="all-results">
+                <h3>📊 完整排名</h3>
+                <div id="allResultsList"></div>
+            </div>
+            
+            <button onclick="restartTest()" style="margin-top: 25px;">🔄 重新测试</button>
+        </div>
+    </div>
+
+    <script>
+        // 测试题目数据
+        const questions = [
+            {
+                question: "你在团队中最擅长扮演什么角色？",
+                options: [
+                    { text: "领导者，制定策略", value: { Sledge: 3, Thatcher: 2, Thermite: 2, Ash: 3, Castle: 2 } },
+                    { text: "突击者，正面突破", value: { Ash: 3, Thermite: 3, Hibana: 3, Buck: 3, Blackbeard: 2 } },
+                    { text: "防守者，稳固防线", value: { Rook: 3, Jager: 3, Bandit: 2, Kapkan: 2, Pulse: 2 } },
+                    { text: "辅助支援，后勤保障", value: { Rook: 3, Doc: 3, Mute: 2, Kiba: 2, Lesion: 2 } }
+                ]
+            },
+            {
+                question: "面对敌人时，你更倾向于？",
+                options: [
+                    { text: "主动出击，先发制人", value: { Ash: 3, Thermite: 3, Hibana: 3, Zofia: 2, Capitao: 2 } },
+                    { text: "耐心等待，后发制人", value: { Caveira: 3, Vigil: 3, Mute: 2, Jager: 2, Bandit: 2 } },
+                    { text: "协同作战，团队配合", value: { Rook: 3, Doc: 3, Echo: 2, Lesion: 2, Ela: 2 } },
+                    { text: "快速机动，灵活多变", value: { Buck: 3, Ying: 3, Jackal: 2, Clash: 2, Dokkaebi: 2 } }
+                ]
+            },
+            {
+                question: "你认为自己的优势是什么？",
+                options: [
+                    { text: "力量和破坏力", value: { Sledge: 3, Thermite: 3, Hibana: 2, Fuze: 2, Glaz: 2 } },
+                    { text: "速度和敏捷性", value: { Capitao: 3, Ying: 3, Jackal: 3, Lion: 2, Alibi: 2 } },
+                    { text: "技术装备能力", value: { Thatcher: 3, Twitch: 3, Pulse: 2, Jager: 2, Mute: 2 } },
+                    { text: "情报收集分析", value: { Pulse: 3, Caveira: 3, Echo: 3, Vigil: 2, Lesion: 2 } }
+                ]
+            },
+            {
+                question: "在压力环境下，你的表现如何？",
+                options: [
+                    { text: "越战越勇，压力激发潜力", value: { Thermite: 3, Ash: 3, Zofia: 3, Tachanka: 2, Fuze: 2 } },
+                    { text: "保持冷静，理性应对", value: { Glaz: 3, Dokkaebi: 2, Vigil: 2, Jager: 2, Mute: 2 } },
+                    { text: "寻求支持，团队协作", value: { Doc: 3, Rook: 3, Bandit: 2, Castle: 2, Smoke: 2 } },
+                    { text: "适应性强，随机应变", value: { Ying: 3, Jackal: 3, Lion: 2, Alibi: 2, Clash: 2 } }
+                ]
+            },
+            {
+                question: "你更喜欢哪种战斗距离？",
+                options: [
+                    { text: "近身肉搏", value: { Sledge: 3, Zofia: 3, Blackbeard: 2, Mute: 2, Kapkan: 2 } },
+                    { text: "中距离交火", value: { Ash: 2, Twitch: 3, Pulse: 3, Kiba: 2, Jager: 2 } },
+                    { text: "远距离狙击", value: { Glaz: 3, Capitao: 2, Echo: 2, Bandit: 2, Caveira: 2 } },
+                    { text: "全能型，适应各种距离", value: { Buck: 2, Rook: 2, Doc: 2, Lesion: 2, Ela: 2 } }
+                ]
+            },
+            {
+                question: "当遇到困难时，你的解决方式是？",
+                options: [
+                    { text: "用强力手段突破障碍", value: { Sledge: 3, Thermite: 3, Hibana: 2, Fuze: 2, Blackbeard: 2 } },
+                    { text: "寻找弱点，精准打击", value: { Ash: 3, Twitch: 3, Glaz: 2, Echo: 2, Jager: 2 } },
+                    { text: "绕后包抄，出其不意", value: { Capitao: 3, Ying: 3, Jackal: 3, Lion: 2, Alibi: 2 } },
+                    { text: "耐心观察，等待时机", value: { Caveira: 3, Vigil: 3, Pulse: 2, Bandit: 2, Mute: 2 } }
+                ]
+            },
+            {
+                question: "你认为团队中最重要的是什么？",
+                options: [
+                    { text: "强大的火力输出", value: { Thermite: 3, Ash: 3, Hibana: 3, Zofia: 2, Fuze: 2 } },
+                    { text: "坚固的防御体系", value: { Rook: 3, Smoke: 3, Jager: 3, Kapkan: 2, Bandit: 2 } },
+                    { text: "信息获取优势", value: { Pulse: 3, Caveira: 3, Echo: 3, Vigil: 2, Jackal: 2 } },
+                    { text: "团队协调配合", value: { Doc: 3, Rook: 3, Castle: 2, Kiba: 2, Lesion: 2 } }
+                ]
+            },
+            {
+                question: "你更愿意承担什么风险？",
+                options: [
+                    { text: "高风险高回报", value: { Zofia: 3, Ying: 3, Ela: 3, Fuze: 2, Tachanka: 2 } },
+                    { text: "稳扎稳打，降低风险", value: { Rook: 3, Doc: 3, Mute: 3, Jager: 2, Bandit: 2 } },
+                    { text: "适度冒险，平衡风险", value: { Buck: 2, Castle: 2, Pulse: 2, Kapkan: 2, Caveira: 2 } },
+                    { text: "利用技巧减少风险", value: { Twitch: 3, Echo: 3, Vigil: 2, Lesion: 2, Alibi: 2 } }
+                ]
+            },
+            {
+                question: "在团队中，你最希望提供什么价值？",
+                options: [
+                    { text: "创造进攻机会", value: { Sledge: 2, Thermite: 2, Ash: 3, Hibana: 3, Capitao: 2 } },
+                    { text: "保护队友安全", value: { Rook: 3, Doc: 3, Castle: 2, Bandit: 2, Smoke: 2 } },
+                    { text: "干扰敌方行动", value: { Thatcher: 3, Twitch: 3, Mute: 3, Jager: 2, Kapkan: 2 } },
+                    { text: "提供关键信息", value: { Pulse: 3, Caveira: 3, Echo: 3, Vigil: 2, Jackal: 2 } }
+                ]
+            },
+            {
+                question: "你更喜欢哪种战术风格？",
+                options: [
+                    { text: "猛攻突进", value: { Ash: 3, Thermite: 3, Hibana: 3, Zofia: 2, Blackbeard: 2 } },
+                    { text: "防守反击", value: { Smoke: 3, Kapkan: 3, Jager: 3, Bandit: 2, Rook: 2 } },
+                    { text: "信息战", value: { Pulse: 3, Caveira: 3, Echo: 3, Vigil: 2, Jackal: 2 } },
+                    { text: "机动游击", value: { Buck: 3, Ying: 3, Jackal: 3, Lion: 2, Alibi: 2 } }
+                ]
+            },
+            {
+                question: "面对未知威胁时，你会？",
+                options: [
+                    { text: "主动探索，掌握情况", value: { Pulse: 3, Caveira: 3, Echo: 3, Vigil: 2, Jackal: 2 } },
+                    { text: "谨慎行动，确保安全", value: { Rook: 3, Doc: 3, Mute: 3, Jager: 2, Bandit: 2 } },
+                    { text: "利用工具辅助判断", value: { Twitch: 3, Thatcher: 2, Kiba: 2, Kapkan: 2, Lesion: 2 } },
+                    { text: "快速反应，随机应变", value: { Buck: 3, Ying: 3, Zofia: 2, Ela: 2, Dokkaebi: 2 } }
+                ]
+            },
+            {
+                question: "你觉得自己最大的特点是什么？",
+                options: [
+                    { text: "坚韧不拔", value: { Sledge: 3, Rook: 2, Doc: 2, Smoke: 2, Castle: 2 } },
+                    { text: "灵活机敏", value: { Buck: 3, Ying: 3, Jackal: 3, Lion: 2, Alibi: 2 } },
+                    { text: "技术专精", value: { Thatcher: 3, Twitch: 3, Echo: 2, Jager: 2, Mute: 2 } },
+                    { text: "鼓舞士气", value: { Rook: 3, Doc: 3, Castle: 2, Kiba: 2, Lesion: 2 } }
+                ]
+            },
+            {
+                question: "在资源有限的情况下，你会优先考虑？",
+                options: [
+                    { text: "增强攻击力", value: { Ash: 3, Thermite: 3, Hibana: 2, Zofia: 2, Fuze: 2 } },
+                    { text: "提升防御力", value: { Rook: 3, Smoke: 3, Jager: 3, Kapkan: 2, Bandit: 2 } },
+                    { text: "增加机动性", value: { Buck: 3, Ying: 3, Capitao: 2, Jackal: 2, Lion: 2 } },
+                    { text: "强化生存能力", value: { Doc: 3, Castle: 2, Kiba: 2, Lesion: 2, Ela: 2 } }
+                ]
+            },
+            {
+                question: "你如何评价自己的沟通能力？",
+                options: [
+                    { text: "善于指挥协调", value: { Sledge: 2, Thatcher: 2, Ash: 2, Castle: 3, Rook: 2 } },
+                    { text: "擅长传递信息", value: { Pulse: 3, Caveira: 2, Echo: 3, Vigil: 2, Jackal: 2 } },
+                    { text: "行动胜过言语", value: { Thermite: 3, Zofia: 3, Blackbeard: 2, Kapkan: 2, Bandit: 2 } },
+                    { text: "灵活适应团队", value: { Buck: 2, Doc: 2, Mute: 2, Jager: 2, Tachanka: 2 } }
+                ]
+            },
+            {
+                question: "面对复杂地形时，你的优势是？",
+                options: [
+                    { text: "开辟新路径", value: { Sledge: 3, Thermite: 3, Hibana: 3, Breach: 2, Castle: 2 } },
+                    { text: "控制关键点位", value: { Rook: 2, Smoke: 2, Jager: 2, Kapkan: 3, Bandit: 2 } },
+                    { text: "快速移动穿插", value: { Buck: 3, Ying: 3, Jackal: 3, Lion: 2, Alibi: 2 } },
+                    { text: "利用环境掩护", value: { Caveira: 3, Vigil: 3, Mute: 2, Echo: 2, Clash: 2 } }
+                ]
+            },
+            {
+                question: "你更倾向于使用什么类型的装备？",
+                options: [
+                    { text: "破坏性武器", value: { Sledge: 3, Thermite: 3, Hibana: 2, Fuze: 3, Blackbeard: 2 } },
+                    { text: "防护装置", value: { Rook: 3, Doc: 2, Smoke: 3, Castle: 2, Bandit: 2 } },
+                    { text: "电子设备", value: { Thatcher: 3, Twitch: 3, Pulse: 2, Jager: 2, Mute: 2 } },
+                    { text: "特殊工具", value: { Ash: 2, Echo: 3, Echo: 2, Vigil: 2, Lesion: 3 } }
+                ]
+            },
+            {
+                question: "在时间紧迫的情况下，你会？",
+                options: [
+                    { text: "加速行动，争取时间", value: { Buck: 3, Ying: 3, Jackal: 3, Lion: 2, Dokkaebi: 2 } },
+                    { text: "集中火力，速战速决", value: { Ash: 3, Thermite: 3, Zofia: 2, Glaz: 2, Fuze: 2 } },
+                    { text: "冷静规划，避免失误", value: { Pulse: 3, Caveira: 2, Echo: 2, Vigil: 2, Jager: 2 } },
+                    { text: "寻求支援，团队协作", value: { Doc: 3, Rook: 3, Castle: 2, Kiba: 2, Lesion: 2 } }
+                ]
+            },
+            {
+                question: "你认为自己在团队中的定位是？",
+                options: [
+                    { text: "先锋突击手", value: { Ash: 3, Thermite: 3, Hibana: 3, Zofia: 2, Blackbeard: 2 } },
+                    { text: "防线守护者", value: { Rook: 3, Smoke: 3, Jager: 3, Kapkan: 2, Bandit: 2 } },
+                    { text: "战术支援者", value: { Doc: 3, Castle: 2, Pulse: 2, Echo: 2, Mute: 2 } },
+                    { text: "情报分析师", value: { Caveira: 3, Vigil: 3, Jackal: 2, Lion: 2, Alibi: 2 } }
+                ]
+            },
+            {
+                question: "面对多个敌人时，你的策略是？",
+                options: [
+                    { text: "逐个击破", value: { Glaz: 3, Twitch: 2, Echo: 2, Jager: 2, Kapkan: 2 } },
+                    { text: "制造混乱", value: { Ying: 3, Ela: 3, Fuze: 2, Smoke: 2, Tachanka: 2 } },
+                    { text: "吸引注意", value: { Buck: 2, Blackbeard: 3, Clash: 2, Lesion: 2, Bandit: 2 } },
+                    { text: "协同队友", value: { Doc: 3, Rook: 3, Castle: 2, Kiba: 2, Smoke: 2 } }
+                ]
+            },
+            {
+                question: "你如何处理失败？",
+                options: [
+                    { text: "立即调整，重新尝试", value: { Buck: 3, Ying: 3, Jackal: 2, Lion: 2, Alibi: 2 } },
+                    { text: "总结经验，改进策略", value: { Sledge: 2, Thatcher: 3, Pulse: 2, Jager: 2, Mute: 2 } },
+                    { text: "寻求帮助，共同解决", value: { Doc: 3, Rook: 3, Castle: 2, Kiba: 2, Lesion: 2 } },
+                    { text: "坚持到底，永不放弃", value: { Thermite: 2, Zofia: 3, Smoke: 2, Kapkan: 2, Bandit: 2 } }
+                ]
+            },
+            {
+                question: "在执行任务时，你更注重？",
+                options: [
+                    { text: "效率和速度", value: { Buck: 3, Ying: 3, Jackal: 3, Lion: 2, Dokkaebi: 2 } },
+                    { text: "精确和质量", value: { Glaz: 3, Ash: 2, Twitch: 2, Jager: 2, Echo: 2 } },
+                    { text: "安全和稳妥", value: { Rook: 3, Doc: 3, Castle: 2, Mute: 2, Bandit: 2 } },
+                    { text: "创新和变化", value: { Zofia: 2, Ela: 2, Fuze: 2, Tachanka: 2, Vigil: 2 } }
+                ]
+            },
+            {
+                question: "你觉得自己最需要改进的地方是？",
+                options: [
+                    { text: "身体素质", value: { Sledge: 2, Thermite: 2, Ash: 2, Hibana: 2, Zofia: 3 } },
+                    { text: "技术技能", value: { Thatcher: 3, Twitch: 3, Echo: 3, Jager: 2, Mute: 2 } },
+                    { text: "团队协作", value: { Doc: 3, Rook: 3, Castle: 2, Kiba: 2, Lesion: 2 } },
+                    { text: "心理素质", value: { Caveira: 2, Vigil: 2, Pulse: 2, Smoke: 2, Kapkan: 2 } }
+                ]
+            },
+            {
+                question: "你如何平衡个人目标和团队目标？",
+                options: [
+                    { text: "个人服从团队", value: { Doc: 3, Rook: 3, Castle: 2, Kiba: 2, Smoke: 2 } },
+                    { text: "两者兼顾平衡", value: { Buck: 2, Pulse: 2, Echo: 2, Jager: 2, Bandit: 2 } },
+                    { text: "以完成任务为重", value: { Ash: 2, Thermite: 2, Glaz: 2, Kapkan: 2, Mute: 2 } },
+                    { text: "灵活调整策略", value: { Ying: 2, Jackal: 2, Lion: 3, Alibi: 2, Vigil: 2 } }
+                ]
+            },
+            {
+                question: "在紧张的对峙中，你的优势是？",
+                options: [
+                    { text: "冷静分析局势", value: { Pulse: 3, Caveira: 3, Echo: 3, Vigil: 2, Jager: 2 } },
+                    { text: "快速做出决策", value: { Buck: 3, Ying: 3, Jackal: 2, Lion: 2, Dokkaebi: 2 } },
+                    { text: "稳定持续输出", value: { Glaz: 3, Ash: 2, Twitch: 2, Smoke: 2, Bandit: 2 } },
+                    { text: "灵活变换战术", value: { Zofia: 2, Ela: 2, Fuze: 2, Tachanka: 2, Clash: 2 } }
+                ]
+            },
+            {
+                question: "你最终希望成为什么样的战士？",
+                options: [
+                    { text: "全能型选手", value: { Rook: 2, Doc: 2, Castle: 2, Kiba: 2, Lesion: 2 } },
+                    { text: "专家级专精", value: { Sledge: 2, Glaz: 2, Thatcher: 2, Jager: 3, Mute: 2 } },
+                    { text: "领袖型指挥", value: { Sledge: 2, Thatcher: 2, Ash: 2, Castle: 3, Rook: 2 } },
+                    { text: "技术流大师", value: { Twitch: 3, Echo: 3, Pulse: 2, Jager: 2, Mute: 2 } }
+                ]
+            }
+        ];
+
+        // 干员信息
+        const agents = {
+            Sledge: { name: "Sledge", role: "攻击手", description: "使用铁锤破坏墙面和封阻物，是突破防线的专家。适合喜欢强力攻坚的玩家。" },
+            Thatcher: { name: "Thatcher", role: "攻击手", description: "使用电磁脉冲手榴弹瘫痪电子设备，是电子战专家。适合喜欢干扰敌方装备的玩家。" },
+            Thermite: { name: "Thermite", role: "攻击手", description: "使用铝热剂炸药熔穿加固墙，是突破专家。适合喜欢攻坚的玩家。" },
+            Ash: { name: "Ash", role: "攻击手", description: "使用爆破弹清除封阻物，是快速突破的专家。适合喜欢冲锋陷阵的玩家。" },
+            Castle: { name: "Castle", role: "防守手", description: "部署装甲板加固防御，是防线建筑师。适合喜欢构建防御工事的玩家。" },
+            Rook: { name: "Rook", role: "攻击手", description: "部署防弹护盾，为团队提供护甲包。适合喜欢支援队友的玩家。" },
+            Doc: { name: "Doc", role: "防守手", description: "使用激素手枪治疗队友，是战场医生。适合喜欢治疗支援的玩家。" },
+            Mute: { name: "Mute", role: "防守手", description: "使用信号干扰器阻断敌方电子设备，是通讯干扰专家。适合喜欢控制战场信息流的玩家。" },
+            Glaz: { name: "Glaz", role: "攻击手", description: "使用热成像瞄具在烟雾中瞄准敌人，是远程狙击专家。适合喜欢远距离作战的玩家。" },
+            Buck: { name: "Buck", role: "攻击手", description: "使用万能钥匙快速破坏墙面，是室内近战专家。适合喜欢近距离作战的玩家。" },
+            Blackbeard: { name: "Blackbeard", role: "攻击手", description: "使用防弹护盾和长管步枪，是中距离交火专家。适合喜欢中距离作战的玩家。" },
+            Jager: { name: "Jager", role: "防守手", description: "使用ADS系统拦截敌方投射物，是防线守护者。适合喜欢保护防线的玩家。" },
+            Bandit: { name: "Bandit", role: "防守手", description: "使用电击装置破坏敌方电子设备，是电子战专家。适合喜欢干扰敌方装备的玩家。" },
+            Kapkan: { name: "Kapkan", role: "防守手", description: "使用陷阱夹困住敌人，是伏击专家。适合喜欢设陷阱的玩家。" },
+            Tachanka: { name: "Tachanka", role: "防守手", description: "部署转轮机枪守卫区域，是火力压制专家。适合喜欢火力覆盖的玩家。" },
+            Pulse: { name: "Pulse", role: "防守手", description: "使用心跳传感器探测附近敌人，是侦察专家。适合喜欢收集情报的玩家。" },
+            Smoke: { name: "Smoke", role: "防守手", description: "使用毒气手榴弹控制区域，是区域控制专家。适合喜欢控制战场的玩家。" },
+            Twitch: { name: "Twitch", role: "攻击手", description: "使用电击无人机瘫痪敌人和封阻物，是机器人操作专家。适合喜欢遥控设备的玩家。" },
+            Montagne: { name: "Montagne", role: "攻击手", description: "使用伸缩护盾保护自己和队友，是防护专家。适合喜欢保护团队的玩家。" },
+            Fuze: { name: "Fuze", role: "攻击手", description: "使用霰射炸药清除房间内的敌人，是范围杀伤专家。适合喜欢群体伤害的玩家。" },
+            Blitz: { name: "Blitz", role: "攻击手", description: "使用闪光盾使敌人致盲，是突袭专家。适合喜欢冲锋陷阵的玩家。" },
+            IQ: { name: "IQ", role: "攻击手", description: "使用电子设备探测器发现敌方电子设备，是电子战专家。适合喜欢反制电子设备的玩家。" },
+            Caveira: { name: "Caveira", role: "防守手", description: "使用消音武器和伪装技巧，是潜行专家。适合喜欢隐秘行动的玩家。" },
+            Jackal: { name: "Jackal", role: "攻击手", description: "使用ECO扫描仪识别死亡敌人，是追踪专家。适合喜欢收集情报的玩家。" },
+            Mira: { name: "Mira", role: "防守手", description: "使用黑镜观察进攻方动向，是监视专家。适合喜欢观察敌情的玩家。" },
+            Lesion: { name: "Lesion", role: "防守手", description: "使用蛊针陷阱伤害入侵者，是区域控制专家。适合喜欢布置陷阱的玩家。" },
+            Ela: { name: "Ela", role: "防守手", description: "使用震撼地雷使敌人减速，是区域控制专家。适合喜欢控制战场节奏的玩家。" },
+            Zofia: { name: "Zofia", role: "攻击手", description: "使用冲击手榴弹清理房间，是室内作战专家。适合喜欢近战的玩家。" },
+            Vigil: { name: "Vigil", role: "防守手", description: "使用龙鳞板干扰敌人摄像头，是隐身专家。适合喜欢隐蔽的玩家。" },
+            Ying: { name: "Ying", role: "攻击手", description: "使用闪光棒使敌人致盲，是突袭专家。适合喜欢快速突袭的玩家。" },
+            Dokkaebi: { name: "Dokkaebi", role: "攻击手", description: "使用手机干扰器迫使敌人暴露位置，是黑客专家。适合喜欢电子战的玩家。" },
+            Lion: { name: "Lion", role: "攻击手", description: "使用EE-1无人机探测敌人，是侦察专家。适合喜欢情报收集的玩家。" },
+            Finka: { name: "Finka", role: "攻击手", description: "使用肾上腺素刺激剂提升队友生命值，是支援专家。适合喜欢辅助队友的玩家。" },
+            Alibi: { name: "Alibi", role: "防守手", description: "使用棱镜迷惑敌人，是欺诈专家。适合喜欢误导敌人的玩家。" },
+            Clash: { name: "Clash", role: "防守手", description: "使用CQB防护盾，是近战防御专家。适合喜欢近距离防守的玩家。" },
+            Gridlock: { name: "Gridlock", role: "攻击手", description: "使用三刃短标钉住地面，是区域控制专家。适合喜欢限制敌人移动的玩家。" },
+            Mozzie: { name: "Mozzie", role: "防守手", description: "使用骇虫无人机控制敌方无人设备，是黑客专家。适合喜欢操控设备的玩家。" },
+            Warden: { name: "Warden", role: "防守手", description: "使用低光摄像机增强视野，是侦察专家。适合喜欢观察敌情的玩家。" },
+            Nokk: { name: "Nøkk", role: "攻击手", description: "使用棱 prism面罩避开摄像头，是潜行专家。适合喜欢隐秘行动的玩家。" },
+            Goyo: { name: "Goyo", role: "防守手", description: "使用火山盾阻挡敌人，是区域控制专家。适合喜欢防御的玩家。" },
+            Kali: { name: "Kali", role: "攻击手", description: "使用低速爆破尖枪破坏盾牌和封阻物，是攻坚专家。适合喜欢精确破坏的玩家。" },
+            Wamai: { name: "Wamai", role: "防守手", description: "使用磁力销毁系统捕获投射物，是防御专家。适合喜欢反制投掷物的玩家。" },
+            Iana: { name: "Iana", role: "攻击手", description: "使用全息诱饵复制自己，是战术欺骗专家。适合喜欢迷惑敌人的玩家。" },
+            Oryx: { name: "Oryx", role: "防守手", description: "使用利刃冲刺穿过软墙，是机动防御专家。适合喜欢灵活防守的玩家。" },
+            Ace: { name: "Ace", role: "攻击手", description: "使用S.E.L.M.A.液压爆破弹破坏加固墙，是突破专家。适合喜欢攻坚的玩家。" },
+            Melusi: { name: "Melusi", role: "防守手", description: "使用 Banshee 声波防御装置发出声波降低进攻方移速，是心理战专家。适合喜欢控制敌人移动的玩家。" },
+            Zero: { name: "Zero", role: "攻击手", description: "使用ARGUS发射器禁用敌方电子设备，是电子战专家。适合喜欢反制电子设备的玩家。" },
+            Aaru: { name: "Aaru", role: "防守手", description: "使用静电屏障干扰进攻方电子设备，是电子战专家。适合喜欢控制战场的玩家。" },
+            Flores: { name: "Flores", role: "攻击手", description: "使用RCE遥控炸药清除加固墙和封阻物，是远程爆破专家。适合喜欢远程操控的玩家。" },
+            Thorn: { name: "Thorn", role: "防守手", description: "使用剃刀花雷对入侵者造成伤害，是防御专家。适合喜欢自动防御的玩家。" },
+            Azami: { name: "Azami", role: "攻击手", description: "使用Kiba Barriers部署软屏障，是战术构筑专家。适合喜欢建造战术通道的玩家。" },
+            Solis: { name: "Solis", role: "防守手", description: "使用GRIM智能相机检测入侵者，是侦察专家。适合喜欢监控的玩家。" },
+            Fenrir: { name: "Fenrir", role: "攻击手", description: "使用F-NATT生物雷引爆软墙面，是突破专家。适合喜欢化学战的玩家。" },
+            Grim: { name: "Grim", role: "防守手", description: "使用Kiba Barriers部署软屏障，是战术构筑专家。适合喜欢防御工事的玩家。" },
+            Brava: { name: "Brava", role: "攻击手", description: "使用ACE无人机控制敌人装备，是战术操控专家。适合喜欢远程操控的玩家。" },
+            Ram: { name: "Ram", role: "防守手", description: "使用冲击炸药突破防御，是防御反击专家。适合喜欢积极防守的玩家。" },
+            Sensor: { name: "Sensor", role: "攻击手", description: "使用Proximity Alarm Gadget部署警报，是侦察专家。适合喜欢预警的玩家。" },
+            Tubarao: { name: "Tubarao", role: "防守手", description: "使用Underbarrier Drone部署，是机动防御专家。适合喜欢灵活防守的玩家。" },
+            Osa: { name: "Osa", role: "攻击手", description: "使用ICe-iCe!部署监控，是战术支援专家。适合喜欢情报收集的玩家。" }
+        };
+
+        let currentQuestion = 0;
+        let scores = {};
+        let selectedOptions = new Array(questions.length).fill(null);
+
+        function initTest() {
+            renderQuestion(currentQuestion);
+            updateProgress();
+        }
+
+        function renderQuestion(index) {
+            const container = document.getElementById('questionContainer');
+            const question = questions[index];
+            
+            let optionsHtml = '';
+            question.options.forEach((option, i) => {
+                const isSelected = selectedOptions[index] === i;
+                optionsHtml += `
+                    <div class="option ${isSelected ? 'selected' : ''}" onclick="selectOption(${i})">
+                        ${option.text}
+                    </div>
+                `;
+            });
+
+            container.innerHTML = `
+                <div class="question active">
+                    <div class="question-number">第 ${index + 1} 题 / 共 ${questions.length} 题</div>
+                    <div class="question-text">${question.question}</div>
+                    <div class="options">
+                        ${optionsHtml}
+                    </div>
+                    <div class="navigation">
+                        <button onclick="prevQuestion()" ${index === 0 ? 'disabled' : ''}>上一题</button>
+                        <button id="navButton">
+                            ${index === questions.length - 1 ? '查看结果' : '下一题'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // 设置导航按钮事件
+            const navButton = document.getElementById('navButton');
+            if (index === questions.length - 1) {
+                navButton.onclick = calculateResults;
+            } else {
+                navButton.onclick = nextQuestion;
+            }
+        }
+
+        function selectOption(optionIndex) {
+            // 更新当前题目的选择
+            selectedOptions[currentQuestion] = optionIndex;
+            
+            // 重新渲染当前问题以更新选项的选中状态
+            renderQuestion(currentQuestion);
+            
+            // 立即跳转到下一题（如果不在最后一题）
+            if (currentQuestion < questions.length - 1) {
+                setTimeout(() => {
+                    nextQuestion();
+                }, 100); // 100ms延迟确保界面更新完成
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion(currentQuestion);
+                updateProgress();
+            } else {
+                calculateResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion(currentQuestion);
+                updateProgress();
+            }
+        }
+
+        function updateProgress() {
+            const progressPercent = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = `${progressPercent}%`;
+            document.getElementById('progressText').textContent = `第 ${currentQuestion + 1}/${questions.length} 题`;
+        }
+
+        function calculateResults() {
+            // 初始化所有干员分数
+            for (let agent in agents) {
+                scores[agent] = 0;
+            }
+
+            // 计算每个答案的得分
+            for (let i = 0; i < questions.length; i++) {
+                if (selectedOptions[i] !== null) {
+                    const option = questions[i].options[selectedOptions[i]];
+                    for (let agent in option.value) {
+                        if (scores.hasOwnProperty(agent)) {
+                            scores[agent] += option.value[agent];
+                        }
+                    }
+                }
+            }
+
+            // 找到最高分
+            const maxScore = Math.max(...Object.values(scores));
+            
+            // 将分数转换为百分比概率
+            const probabilities = {};
+            for (let agent in scores) {
+                probabilities[agent] = maxScore > 0 ? (scores[agent] / maxScore) * 100 : 0;
+            }
+
+            // 排序干员按概率
+            const sortedAgents = Object.keys(probabilities)
+                .filter(agent => agents.hasOwnProperty(agent))
+                .map(agent => ({ agent, probability: probabilities[agent], score: scores[agent] }))
+                .sort((a, b) => b.probability - a.probability);
+
+            // 显示结果
+            showResults(sortedAgents);
+        }
+
+        function showResults(sortedAgents) {
+            document.getElementById('questionContainer').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+
+            // 推荐干员
+            const topAgent = sortedAgents[0].agent;
+            document.getElementById('recommendedAgent').textContent = agents[topAgent].name;
+            document.getElementById('agentDescription').textContent = agents[topAgent].description;
+            document.getElementById('agentRole').textContent = `角色类型: ${agents[topAgent].role}`;
+
+            // 所有结果列表（前10名）
+            let allResultsHtml = '';
+            sortedAgents.slice(0, 10).forEach((item, index) => {
+                allResultsHtml += `
+                    <div class="result-item">
+                        <div class="result-item-rank">${index + 1}.</div>
+                        <div class="result-item-content">
+                            <div class="result-item-name">${agents[item.agent].name}</div>
+                            <div class="result-item-role">${agents[item.agent].role}</div>
+                        </div>
+                        <div class="probability-bar">
+                            <div class="probability-fill" style="width: ${Math.round(item.probability)}%"></div>
+                            <div class="probability-text">${Math.round(item.probability)}%</div>
+                        </div>
+                        <div class="original-score">原始得分: ${item.score}</div>
+                    </div>
+                `;
+            });
+            document.getElementById('allResultsList').innerHTML = allResultsHtml;
+        }
+
+        function restartTest() {
+            currentQuestion = 0;
+            scores = {};
+            selectedOptions = new Array(questions.length).fill(null);
+            document.getElementById('questionContainer').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            initTest();
+        }
+
+        // 初始化测试
+        window.onload = initTest;
+    </script>
+</body>
+</html>
+
+
+
